@@ -1,102 +1,85 @@
 # ChainPad
 
-**1つのキーで、OSC / MIDI / HID / OBSをまとめて操作。**
+[![Latest Release](https://img.shields.io/github/v/release/shimez/ChainPad?label=Latest%20Release)](https://github.com/shimez/ChainPad/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![GitHub Actions](https://github.com/shimez/ChainPad/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/shimez/ChainPad/actions/workflows/pages.yml)
 
-ChainPadは、複数の操作を組み合わせて実行できる、12キー＋ロータリーエンコーダーのキーパッドです。VRChatの演出・アバター操作から、音楽ソフトやOBSの操作まで、よく使う機能を手元のキーにまとめられます。
+**ひとつのキーで、アバターの演出から配信のシーン切り替えまで。**
 
-このリポジトリでは、XIAO ESP32シリーズ向けのFirmwareとブラウザ設定画面を開発・配布しています。現行ChainOSCPad PCBのハードウェア構成に対応しています。
+ChainPadは、12個のキーと押し込み式ロータリーエンコーダーを備えたマクロキーパッドです。OSC・MIDI・HID・OBSの操作を **Action Chain** として好きな順に並べ、ひとつのキーから複数のアプリや機器を操作できます。このリポジトリでは、ChainOSCPad PCBで動作するXIAO ESP32向けFirmwareを配布しています。
 
-**[Getting Started](https://shimez.github.io/ChainPad/getting-started/)** — 接続・設定・使い方
+**[製品ポータル・紹介動画](https://shimez.github.io/ChainPad/)** ｜ **[Getting Started（初めて使う方）](https://shimez.github.io/ChainPad/getting-started/)** ｜ **[Web Installer（書き込み・更新）](https://shimez.github.io/ChainPad/installer/)**
 
-[ChainPadポータル](https://shimez.github.io/ChainPad/) — 紹介動画・製品概要
+<p align="center">
+  <img src="docs/images/chainoscpad-device.jpg" width="440" alt="12個の透明なキーと押し込み式エンコーダーを備えた、XIAO ESP32C6搭載のChainPad製作例"><br>
+  ChainPadのハードウェア製作例（XIAO ESP32C6搭載）
+</p>
 
-## ChainPadでできること
+## Action Chainでできること
 
-| 機能             | 用途の例                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| **OSC**          | Wi-FiでOSCメッセージを送信。VRChatのアバターパラメーターなど、OSCに対応する機能を操作 |
-| **OBS WebSocket** | S3/C5/C6でシーン切り替え、配信・録画の開始／停止、入力ミュートを操作（[統合・検証状況](docs/obs-integration.md)） |
-| **MIDI**         | Note On／Off・Control Changeで、音楽ソフトやVRChatのMIDI対応ワールドを操作            |
-| **Keyboard HID** | キーボード入力・ショートカットで、OBSのシーン切り替えやマイクのミュートなどを操作     |
-| **Consumer Control HID** | 音量UP／DOWN、スピーカーミュート、再生／一時停止、曲送り・曲戻し・停止を操作（[設定方法](docs/consumer-control.md)） |
+例えば、配信の「登場」キーを押したとき、**OBSで本番シーンに切り替える → OSCでVRChatのアバターの演出をオンにする → MIDIでジングルを鳴らす**、という手順を登録できます。キーを離したときには、演出をオフにして音を止める別の手順を割り当てられます。
 
-利用するアプリ・ワールド側でも、受信設定や機能の対応が必要です。
+| やりたいこと                         | 組み合わせの例                                                                          |
+| ------------------------------------ | --------------------------------------------------------------------------------------- |
+| 演奏と録画を一緒に始める             | OBS WebSocketで録画を開始 → Wait → Keyboard HIDで音楽ソフトの再生ショートカットを送る   |
+| キーを押している間だけ音と演出を出す | PressにMIDI Note OnとOSCのオン、Releaseに同じノートのNote OffとOSCのオフを登録する      |
+| つまみで複数の音量を調整する         | 回転量モードのAction Linkで、OBSの入力音量と音楽ソフトのMIDI CCを同じつまみに割り当てる |
 
-## 主な特徴
+OSC・MIDIの受信設定、OBS WebSocketの接続、ショートカットの割り当てなどは、操作するアプリやワールドに合わせて設定します。HIDはキーボード入力のほか、音量・ミュート・曲送りなどの[メディア操作](docs/consumer-control.md)にも対応します。
 
-- **操作を組み合わせる**：OSC・MIDI・HID・OBSを1つのAction Chainに登録できます。
-- **押す／離すを個別に設定**：キーとEncoder PushのPress／Releaseに、それぞれ動作を設定できます。
-- **操作の間にWaitを挟む**：Chainの途中に待機時間を設定できます。
-- **操作を繰り返す（v0.13.0以降）**：Loopで内部のActionを1〜999回繰り返せます。入れ子・Wait・Preset保存にも対応します（[Loopの設定方法](docs/action-chain-loop.md)）。
-- **ブラウザで編集・本体に保存**：専用設定アプリのインストールは不要です。
-- **共通の手順を呼び出す（v0.14.0以降）**：Call Chainで別の入力のAction Chainを再利用できます（[設定例・Presetの扱い](docs/action-chain-call.md)）。
-- **設定を再利用**：キー単位・全体設定のImport／Exportに対応しています。
+[OBS WebSocketの紹介動画をポータルで見る](https://shimez.github.io/ChainPad/#possibilities)
 
-## Action Chainとは
+### 手順を組み立てる：Wait・Loop・Call Chain
 
-1つの入力に対して、複数のActionを登録順に実行する仕組みです。OSC・MIDI・HID・Waitを自由に組み合わせられます。
+- **Wait**：前後のActionの間に待機時間を入れます。
+- **[Loop](docs/action-chain-loop.md)**（v0.13.0以降）：囲んだ手順を1〜999回繰り返します。入れ子にでき、開始と終了で計2枠を使います。
+- **[Call Chain](docs/action-chain-call.md)**（v0.14.0以降）：別の入力に登録した手順を呼び出し、終わると元の手順の続きへ戻ります。同じ手順を複数のキーにコピーする必要がなく、循環する呼び出しは保存できません。
 
-例えば、1つのキーに次のような動作を設定できます。
+キーとエンコーダー押し込みは、それぞれPress／Release合計で最大16 Actions。時計回り・反時計回りのChainは各8 Actionsです。Press／Releaseは独立しているため、単独のNote OnやKeyDownには、必要なNote OffやKeyUpも登録します。LoopやCall入り設定を旧版に戻す場合は、その機能の導入前に取得したバックアップを使ってください。
 
-```text
-キーを押す（Press）
-  → OSCでパラメーターを変更
-  → MIDI Note Onを送信
-  → キーボードのキーを押す（KeyDown）
+### つまみの値を連動させる：Action Link
 
-キーを離す（Release）
-  → MIDI Note Offを送信
-  → キーボードのキーを離す（KeyUp）
-```
+回転方向ごとに手順を実行する代わりに、**Rotation Value（回転量モード）**では、つまみの現在値にOSC・MIDI CC・OBS音量を連動させられます。これが **Action Link** です。各出力に別々の範囲を設定でき、回したときの値をConfiguratorのPreviewで確認できます。
 
-Press／Releaseは独立した設定です。Note OffやKeyUpは自動追加されないため、必要な解除操作も登録します。
+## Configurator：ブラウザで設定
 
-キーとEncoder Pushは、Press／Release合計で最大16 Actions。Encoder回転は、時計回り・反時計回りに各8 Actionsを設定できます。
+ChainPad本体の設定画面をブラウザで開き、編集したいキーやエンコーダーを選びます。Actionを並べて「保存・適用」すれば設定は本体に残ります。専用アプリは不要です。よく使う設定はキー単位または全体のPresetとして書き出し、再利用できます。
 
-v0.13.0以降はLoopも配置できます。Loopの開始・終了で合計2枠を使用し、内部のActionも通常どおり枠を消費します。
-既存のLoopなし設定は引き続き使用できますが、Loop入り設定を旧Firmwareへ戻すことはできません。旧版へ戻す場合はLoop導入前のバックアップを使用してください。
+![Configuratorの画面例：キー配列から入力を選び、Action Chainを編集する設定画面](site/manual/images/chainpad-webui-overall.png)
 
-例えば `KEY1 Press` の途中で `KEY2 Press` を呼ぶと、KEY2に設定した手順が終わってからKEY1の次のActionに戻ります。Callを使っても、各入力に登録できる枠数は変わりません。
+<!-- 差し替え候補：v0.14.0で、1つのキーにOSCとOBSを並べた状態が読み取れる画面。 -->
 
-## 対応ハードウェア
+接続から最初のキーの設定までは[Getting Started](https://shimez.github.io/ChainPad/getting-started/)、各ActionやPresetの操作は[マニュアル](https://shimez.github.io/ChainPad/manual/)を参照してください。
 
-現行ChainOSCPad PCBの**12キー・ロータリーエンコーダー・Push・LED**構成に対応しています。
+## 対応ハードウェアと導入方法
 
-| ボード       | OSC   | MIDI／Keyboard HID |
-| ------------ | ----- | ------------------ |
-| XIAO ESP32S3 | Wi-Fi | USB／Bluetooth LE  |
-| XIAO ESP32C6 | Wi-Fi | Bluetooth LE       |
-| XIAO ESP32C5 | Wi-Fi | Bluetooth LE       |
+現行のChainOSCPad PCB（12キー・ロータリーエンコーダーとPush・LED）に対応します。
 
-C6／C5のUSBは書き込み・コンソール用で、USB MIDI／HIDには対応しません。
+| 対応MCU（Web Installer配布対象） | OSC・OBS WebSocket | MIDI・HID         |
+| -------------------------------- | ------------------ | ----------------- |
+| XIAO ESP32S3                     | Wi-Fi              | USB／Bluetooth LE |
+| XIAO ESP32C6                     | Wi-Fi              | Bluetooth LE      |
+| XIAO ESP32C5                     | Wi-Fi              | Bluetooth LE      |
 
-XIAO ESP32C3は動作上の問題により対応を一時停止しています。Web Installerからはインストールできません。開発用のビルド・検査は継続しています。
+C6／C5のUSBは書き込み・コンソール用で、USB MIDI／HIDには対応しません。XIAO ESP32C3は動作上の問題により対応・Web Installer配布を一時停止しています。開発用ビルド・検査は継続していますが、OBSには非対応です。
 
-### 自作する方へ
-
-配線ガイドは[ChainOSCPad](https://github.com/shimez/ChainOSCPad#%E9%85%8D%E7%B7%9A)を参照してください。自作する場合は、Firmwareが想定する配線に合わせる必要があります。現在のピン定義は[`src/hardware.h`](src/hardware.h)にありますが、部品選定や回路図を含む組み立てガイドではありません。
-
-## はじめ方
-
-- **[Getting Started](https://shimez.github.io/ChainPad/getting-started/)**：接続からブラウザでの設定、利用先アプリの設定まで。
-- [Web Installer](https://shimez.github.io/ChainPad/installer/)：Firmwareの書き込み・更新。PC版Chrome／Edgeとデータ通信対応USBケーブルを使用します。
+1. **製作する**：[組み立てガイド](https://shimez.github.io/ChainPad/assembly-guide/)で部品と組み立て順を、[ChainOSCPadリポジトリの配線表](https://github.com/shimez/ChainOSCPad#配線)でボードごとの配線を確認します。独自に配線する場合は[Firmwareのピン定義](src/hardware.h)に合わせてください。
+2. **書き込む**：PC版Chrome／Edgeで[Web Installer](https://shimez.github.io/ChainPad/installer/)を開き、データ通信対応USBケーブルで本体を接続します。
+3. **最初のキーを試す**：[Getting Started](https://shimez.github.io/ChainPad/getting-started/)に沿って本体と利用先アプリを設定します。
 
 ## 詳細情報・開発
 
-| 資料                                                          | 内容                                                                                       |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [HIDキーの保持・解除仕様](docs/hid-key-state.md)              | 修飾キーの共有、同時押し、同じHIDキーを重複割当てした場合の動作                           |
-| [ChainPadReceiver](tools/ChainPadReceiver/README.md)          | OSC・MIDI・キーボード入力を確認するPC側検証ツール。通常利用に必須ではありません            |
-| [OBS Media Tester](tools/ObsMediaTester/README.md) | OBSのメディア再生・一時停止・再生位置変更を確認するPython GUI。ChainPad本体は不要です |
-| [リソース診断](docs/resource-diagnostics.md)                  | シリアルからメモリ・保存領域などを確認する方法                                             |
-| [開発・検証資料](docs/)                                       | 設計資料と各段階の検証記録。過去の仕様を含むため、すべてが現行仕様を示すものではありません |
-| [ビルド設定](platformio.ini)                                  | PlatformIOの対応環境・依存ライブラリ。ソースからビルドする方向け                           |
-| [不具合報告・相談](https://github.com/shimez/ChainPad/issues) | GitHub Issues                                                                              |
-| [Third-Party Notices](THIRD_PARTY_NOTICES.md)                 | 参考実装・依存ライブラリの情報                                                             |
-
-**Rotation Value（回転量モード）**では、Encoderの回転量に応じた値をOSC／MIDI CCで送信できます。Configuratorの専用UIで回転範囲・初期位置・境界動作・各Outputの出力範囲を設定でき、ブラウザ上のPreviewで出力値を確認できます。
+| 資料                                                          | 内容                                                                  |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [HIDキーの保持・解除仕様](docs/hid-key-state.md)              | 修飾キーの共有、同時押し、同じキーの重複割り当て                      |
+| [OBS WebSocket統合](docs/obs-integration.md)                  | 対応機種と検証状況                                                    |
+| [ChainPadReceiver](tools/ChainPadReceiver/README.md)          | OSC・MIDI・キーボード入力を確認するPC側検証ツール（通常利用には不要） |
+| [OBS Media Tester](tools/ObsMediaTester/README.md)            | 本体なしでOBSのメディア操作を確認するPython GUI                       |
+| [リソース診断](docs/resource-diagnostics.md)                  | シリアルからメモリや保存領域を確認する方法                            |
+| [開発・検証資料](docs/)                                       | 設計資料と各段階の検証記録（過去の仕様を含みます）                    |
+| [ビルド設定](platformio.ini)                                  | ソースからビルドする場合のPlatformIO環境と依存ライブラリ              |
+| [不具合報告・相談](https://github.com/shimez/ChainPad/issues) | GitHub Issues                                                         |
 
 ## ライセンス
 
-ChainPadは[MIT License](LICENSE)で公開しています。
-第三者のコード・依存ライブラリには、それぞれのライセンスが適用されます。詳細は[Third-Party Notices](THIRD_PARTY_NOTICES.md)を参照してください。
+ChainPadは[MIT License](LICENSE)で公開しています。第三者のコード・依存ライブラリには、それぞれのライセンスが適用されます。詳細は[Third-Party Notices](THIRD_PARTY_NOTICES.md)を参照してください。
