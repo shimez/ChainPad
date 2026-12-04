@@ -27,9 +27,13 @@ ChainPadは、12個のキーと押し込み式ロータリーエンコーダー�
 
 OSC・MIDIの受信設定、OBS WebSocketの接続、ショートカットの割り当てなどは、操作するアプリやワールドに合わせて設定します。HIDはキーボード入力のほか、音量・ミュート・曲送りなどの[メディア操作](docs/consumer-control.md)にも対応します。
 
+![ChainPadの実機デモ：キーを操作する手元とOBSのプレビュー画面](docs/images/chainpad-demo.gif)
+
 [OBS WebSocketの紹介動画をポータルで見る](https://shimez.github.io/ChainPad/#possibilities)
 
 ### 手順を組み立てる：Wait・Loop・Call Chain
+
+OSC/MIDI/HID/OBS WebSocketの操作以外に、以下のアクションを組み合わせることが可能です
 
 - **Wait**：前後のActionの間に待機時間を入れます。
 - **[Loop](docs/action-chain-loop.md)**（v0.13.0以降）：囲んだ手順を1〜999回繰り返します。入れ子にでき、開始と終了で計2枠を使います。
