@@ -6,7 +6,9 @@
 
 **ひとつのキーで、アバターの演出から配信のシーン切り替えまで。**
 
-ChainPadは、12個のキーと押し込み式ロータリーエンコーダーを備えたマクロキーパッドです。OSC・MIDI・HID・OBSの操作を **Action Chain** として好きな順に並べ、ひとつのキーから複数のアプリや機器を操作できます。このリポジトリでは、ChainOSCPad PCBで動作するXIAO ESP32向けFirmwareを配布しています。
+ChainPadは、12個のキーと押し込み式ロータリーエンコーダーを備えたマクロキーパッドです。**専用の設定アプリも、PC上の専用常駐ソフトも不要です。** ブラウザで手順を登録すれば、あとはキーを押すだけで実行できます。
+
+このリポジトリでは、ChainOSCPad PCBで動作するXIAO ESP32向けFirmwareを配布しています。
 
 **[製品ポータル・紹介動画](https://shimez.github.io/ChainPad/)** ｜ **[Getting Started（初めて使う方）](https://shimez.github.io/ChainPad/getting-started/)** ｜ **[Web Installer（書き込み・更新）](https://shimez.github.io/ChainPad/installer/)**
 
@@ -14,6 +16,20 @@ ChainPadは、12個のキーと押し込み式ロータリーエンコーダー�
   <img src="docs/images/chainoscpad-device.jpg" width="440" alt="12個の透明なキーと押し込み式エンコーダーを備えた、XIAO ESP32C6搭載のChainPad製作例"><br>
   ChainPadのハードウェア製作例（XIAO ESP32C6搭載）
 </p>
+
+## ChainPadの特徴
+
+### 専用アプリ不要 — ブラウザだけで設定
+
+ブラウザで本体の設定画面を開き、キーに操作を割り当てます。登録した手順はChainPad本体が実行するので、設定画面を閉じても使えます。
+
+### 複数のシステムを、ひとつのキーで
+
+アプリを切り替えながらいくつものボタンを押す手間を、ひとつのキーにまとめられます。OSC・MIDI・HID・OBS WebSocketの操作を好きな順に並べた **Action Chain** が、複数のアプリや機器にまたがる手順を順番に実行します。
+
+### 繰り返す操作も、共通の操作も、もっとシンプルに
+
+同じ手順を何度も登録する必要はありません。**Loop** で一連の操作を繰り返し、**Call Chain** で別のキーに登録したAction Chainを呼び出せます。複数のキーで使う手順を変更するときも、呼び出し先を一度編集すれば済みます。
 
 ## Action Chainでできること
 
@@ -33,11 +49,9 @@ OSC・MIDIの受信設定、OBS WebSocketの接続、ショートカットの割
 
 ### 手順を組み立てる：Wait・Loop・Call Chain
 
-OSC/MIDI/HID/OBS WebSocketの操作以外に、以下のアクションを組み合わせることが可能です
-
 - **Wait**：前後のActionの間に待機時間を入れます。
 - **[Loop](docs/action-chain-loop.md)**（v0.13.0以降）：囲んだ手順を1〜999回繰り返します。入れ子にでき、開始と終了で計2枠を使います。
-- **[Call Chain](docs/action-chain-call.md)**（v0.14.0以降）：別の入力に登録した手順を呼び出し、終わると元の手順の続きへ戻ります。同じ手順を複数のキーにコピーする必要がなく、循環する呼び出しは保存できません。
+- **[Call Chain](docs/action-chain-call.md)**（v0.14.0以降）：別の入力に登録した手順を呼び出し、終わると元の手順の続きへ戻ります。循環する呼び出しは保存できません。
 
 キーとエンコーダー押し込みは、それぞれPress／Release合計で最大16 Actions。時計回り・反時計回りのChainは各8 Actionsです。Press／Releaseは独立しているため、単独のNote OnやKeyDownには、必要なNote OffやKeyUpも登録します。LoopやCall入り設定を旧版に戻す場合は、その機能の導入前に取得したバックアップを使ってください。
 
@@ -47,7 +61,7 @@ OSC/MIDI/HID/OBS WebSocketの操作以外に、以下のアクションを組み
 
 ## Configurator：ブラウザで設定
 
-ChainPad本体の設定画面をブラウザで開き、編集したいキーやエンコーダーを選びます。Actionを並べて「保存・適用」すれば設定は本体に残ります。専用アプリは不要です。よく使う設定はキー単位または全体のPresetとして書き出し、再利用できます。
+Configuratorで編集したいキーやエンコーダーを選びます。Actionを並べて「保存・適用」すれば設定は本体に残ります。よく使う設定はキー単位または全体のPresetとして書き出し、再利用できます。
 
 ![Configuratorの画面例：キー配列から入力を選び、Action Chainを編集する設定画面](site/manual/images/chainpad-webui-overall.png)
 

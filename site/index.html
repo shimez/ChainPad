@@ -14,7 +14,15 @@
 </head>
 <body><main>
 <nav aria-label="メインナビゲーション"><a href="getting-started/">Getting Started</a><a href="manual/">マニュアル</a><a href="assembly-guide/">組み立てガイド</a><a href="https://github.com/shimez/ChainPad">GitHub</a></nav>
-<header><small>PROJECT CHIMERA</small><div class="brand"><img src="favicon.svg" alt="" width="100" height="100"><h1>ChainPad</h1></div><p>マルチプロトコルマクロキーパッド</p><p class="muted">ChainPadは、1つのキー操作にOSC・MIDI・HID・OBS操作を組み合わせて実行できる、12キー＋ロータリーエンコーダーのキーパッドです。</p><div class="links"><a class="button" href="getting-started/">Getting Started →</a><a href="https://github.com/shimez/ChainPad#readme">使い方・仕様を見る</a></div></header>
+<header><small>PROJECT CHIMERA</small><div class="brand"><img src="favicon.svg" alt="" width="100" height="100"><h1>ChainPad</h1></div><p>マルチプロトコルマクロキーパッド</p><p class="muted">ChainPadは、12個のキーとロータリーエンコーダーで複数のアプリや機器を操作できるキーパッドです。<strong>ChainPad専用の設定アプリも、PCで常駐させる専用ソフトも不要です。</strong></p><div class="links"><a class="button" href="getting-started/">Getting Started →</a><a href="https://github.com/shimez/ChainPad#readme">使い方・仕様を見る</a></div></header>
+<section aria-labelledby="features">
+<h2 id="features">ChainPadの特徴</h2>
+<div class="grid">
+<article class="card"><h3>専用アプリ不要 — ブラウザだけで設定</h3><p>ブラウザで本体の設定画面を開き、キーに操作を割り当てます。登録した手順は本体が実行するので、設定画面を閉じても使えます。</p></article>
+<article class="card"><h3>複数のシステムを、ひとつのキーで</h3><p>アプリを切り替えながら複数のボタンを押す代わりに、手元のキーをひと押し。OSC・MIDI・HID・OBS WebSocketの操作をAction Chainでつなぎ、順番に実行できます。</p></article>
+<article class="card"><h3>繰り返す操作も、共通の操作も</h3><p>Loopで一連の操作を繰り返し、Call Chainで別のキーの手順を再利用できます。共通の手順を変更するときも、呼び出し先を一度編集すれば済みます。</p></article>
+</div>
+</section>
 <section aria-labelledby="possibilities">
 <h2 id="possibilities">ChainPadでできること</h2>
 <p class="intro-lead">1つのキーで、OSC / MIDI / HID / OBSをまとめて操作。</p>
@@ -26,8 +34,8 @@
 <article class="card"><h3>PC操作（HID）</h3><p>よく使うキーボードショートカットをキーに割り当て。アプリの操作やメディアの再生・停止など、日常の作業も手元からすばやく呼び出せます。</p></article>
 <article class="card"><h3>OBS直接コントロール（OBS WebSocket）</h3><p>OBS WebSocketで、シーン切り替えや配信・録画の開始／停止、音声ソースのミュートをWi-Fiから直接操作。OSC・MIDI・HIDと組み合わせて、配信中の操作を1つのキーにまとめられます。</p></article>
 </div>
+<p class="muted">キーを押したとき（Press）と離したとき（Release）には、別々の手順を割り当てられます。1キーにつき両方を合わせて最大16 Actionsまで登録でき、Waitで操作の間に待ち時間を入れられます。</p>
 </section>
-<section aria-labelledby="features"><h2 id="features">ChainPadの特徴</h2><div class="grid"><article class="card"><h3>プロトコルをまたぐAction Chain</h3><p>OSCメッセージ、MIDI Note・CC、キーボード操作、OBSの直接操作を一連の作業（Action Chain）に。Waitで操作の間に待機時間も挟めます。v0.14.0以降はCall Chainで、よく使う手順を別のキーから呼び出せます。</p></article><article class="card"><h3>PressとReleaseを自由に</h3><p>押したとき・離したときの動作を別々に設定。1キーあたりPress/Release合計で16 Actionsまで設定できます。</p></article><article class="card"><h3>ブラウザで設定、直接つながる</h3><p>ChainPad専用の常駐アプリは不要です。OSC・OBS操作はWi-Fiで直接、MIDI/HIDはBluetooth/USBデバイスとして接続します。設定はブラウザから行います。</p></article></div></section>
 <section aria-labelledby="simple"><div class="card"><h2 id="simple">各機能をシンプルに使いたい場合はこちら</h2><p>ChainPadは、OSC・MIDI・Keyboard HID・OBS操作を自由に組み合わせたい上級者向けです。各機能をシンプルに使いたい方は、用途に合ったFirmwareを選べるChainOSCPadのポータルをご覧ください。</p><p><a href="https://shimez.github.io/ChainOSCPad-Portal/">ChainOSCPad ポータルへ →</a></p></div></section>
 <section aria-labelledby="hardware"><h2 id="hardware">対応ハードウェア</h2><div class="card"><div class="board-list"><span>XIAO ESP32S3</span><span>XIAO ESP32C6</span><span>XIAO ESP32C5</span></div><p>現行ChainOSCPad PCBの12キー・エンコーダー・プッシュ・LEDに対応。S3はUSB / BLE MIDI・HID、C6 / C5はBLE MIDI・HIDを利用できます。OSCはWi-Fiで送信します。</p><p class="muted">XIAO ESP32C3は動作上の問題により対応を一時停止し、Web Installerの対象から除外しています。</p><p class="muted">Encoder Pushも合計16 Actions、Encoder回転は時計回り・反時計回りに各8 Actionsです。</p></div></section>
 <section id="start" aria-labelledby="start-title"><h2 id="start-title">はじめ方</h2><p><a href="getting-started/">Getting Started →</a></p></section>
