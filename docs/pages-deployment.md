@@ -32,6 +32,7 @@ CHANGELOGの変更もワークフローを起動しますが、mainでは形式�
 `site/`の同名ファイルが配布メタデータやFirmwareを上書きすることも防ぎます。
 
 `README.md`や`docs/`だけの変更ではこのワークフローは起動しません。
+mainへのpush後は、対象パスの変更があれば該当するActionsの成功を確認します。起動対象外の変更だけなら、その旨を報告します。いずれも公開済みFirmwareが維持されていることを確認します。起動対象であるのに実行がない場合は、対象外として確認を終えません。
 `web/`は本体に埋め込むConfiguratorなので、サイト本文の`site/`とは異なりFirmwareビルド対象です。
 C3はビルド・検査のみ継続し、Web Installer／Releaseの配布対象には含めません。
 
@@ -39,8 +40,8 @@ C3はビルド・検査のみ継続し、Web Installer／Releaseの配布対象�
 
 1. `src/main.cpp`のバージョンを`major.minor.patch`形式で更新する。
 2. `CHANGELOG.md`へ同じバージョンの見出し（例：`## 0.10.0`）と変更内容を追加する。
-3. mainへコミット・pushし、検証結果を確認する。
-4. 公開するコミットにタグを付けてpushする。
+3. 候補コミットとmainに反映する範囲を確認し、mainへのpushについて明示承認を得てからpushします。Actionsと現行配布版を確認します。
+4. 正式タグの作成・pushについて、mainへのpushとは別の明示承認を確認し、承認対象のコミットにタグを付けてpushします。
 
 ```powershell
 git tag v0.10.0 <公開するコミットSHA>
@@ -66,8 +67,7 @@ FirmwareコミットのCHANGELOGから再生成した内容との一致も検査
 一致しなければジョブを失敗させ、新規Releaseを公開しません。
 リリースノートはそのコミットの`CHANGELOG.md`から生成します。過去の安定版より新しい版だけをLatestにします。
 
-履歴生成はActionsが自動処理します。Astraによるバージョン更新・CHANGELOG更新・Commit／Push、
-ユーザーの公開承認後のタグ作成／Pushという運用は変わりません。JSONの手編集・手動生成は不要です。
+履歴生成はActionsが自動処理します。Git操作の承認条件は [AGENTS.md](../AGENTS.md) を参照してください。版更新やローカルcommitの承認を、mainへのpushまたは正式タグ公開の承認として扱いません。配布用JSONやReleaseノートの手編集は不要です。
 CHANGELOGの記法と参照情報の詳細は[変更履歴データ仕様](update-history.md)を参照してください。
 
 公開済みの同名Releaseは変更しません。修正版を配布する場合は、新しいバージョンとタグを作成してください。
