@@ -31,23 +31,25 @@ ChainPadは、12個のキーと押し込み式ロータリーエンコーダー�
 
 同じ手順を何度も登録する必要はありません。**Loop** で一連の操作を繰り返し、**Call Chain** で別のキーに登録したAction Chainを呼び出せます。複数のキーで使う手順を変更するときも、呼び出し先を一度編集すれば済みます。
 
-## Action Chainでできること
+## キーとつまみでできること
 
-例えば、配信の「登場」キーを押したとき、**OBSで本番シーンに切り替える → OSCでVRChatのアバターの演出をオンにする → MIDIでジングルを鳴らす**、という手順を登録できます。キーを離したときには、演出をオフにして音を止める別の手順を割り当てられます。
-
-| やりたいこと                         | 組み合わせの例                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------------- |
-| 演奏と録画を一緒に始める             | OBS WebSocketで録画を開始 → Wait → Keyboard HIDで音楽ソフトの再生ショートカットを送る   |
-| キーを押している間だけ音と演出を出す | PressにMIDI Note OnとOSCのオン、Releaseに同じノートのNote OffとOSCのオフを登録する      |
-| つまみで複数の音量を調整する         | 回転量モードのAction Linkで、OBSの入力音量と音楽ソフトのMIDI CCを同じつまみに割り当てる |
-
-OSC・MIDIの受信設定、OBS WebSocketの接続、ショートカットの割り当てなどは、操作するアプリやワールドに合わせて設定します。HIDはキーボード入力のほか、音量・ミュート・曲送りなどの[メディア操作](docs/consumer-control.md)にも対応します。
+例えば、配信の「登場」キーを押したとき、**OBSで本番シーンに切り替える → OSCでVRChatのアバターの演出をオンにする → MIDI対応アプリでジングルを鳴らす**、という手順を登録できます（Action Chain）<br>
+また、エンコーダーの回転で複数のパラメータを同時に操作することも可能です（Action Link）<br>
 
 ![ChainPadの実機デモ：キーを操作する手元とOBSのプレビュー画面](docs/images/chainpad-demo.gif)
 
 [OBS WebSocketの紹介動画をポータルで見る](https://shimez.github.io/ChainPad/#possibilities)
 
-### 手順を組み立てる：Wait・Loop・Call Chain
+### Action Chain：複数の操作を手順としてまとめる
+
+#### 通常Action：アプリを操作する（OSC/HID/MIDI/OBS WebSocket）
+
+- **OSC**：OSC Addressに値をセットします。主にVRChatでの利用を想定しています。
+- **HID**：キーボードのキー入力を行います。ホットキー対応アプリでの利用を想定しています。
+- **MIDI**：MIDI入力機器として振る舞います。MIDI対応アプリでの利用を想定しています。
+- **OBS WebSocket**：OBSの操作を行います。OBS側で事前設定が必要です。
+
+#### 制御Action：手順の進み方を決める（Wait/Loop/Call Chain）
 
 - **Wait**：前後のActionの間に待機時間を入れます。
 - **[Loop](docs/action-chain-loop.md)**（v0.13.0以降）：囲んだ手順を1〜999回繰り返します。入れ子にでき、開始と終了で計2枠を使います。
@@ -55,9 +57,9 @@ OSC・MIDIの受信設定、OBS WebSocketの接続、ショートカットの割
 
 キーとエンコーダー押し込みは、それぞれPress／Release合計で最大16 Actions。時計回り・反時計回りのChainは各8 Actionsです。Press／Releaseは独立しているため、単独のNote OnやKeyDownには、必要なNote OffやKeyUpも登録します。LoopやCall入り設定を旧版に戻す場合は、その機能の導入前に取得したバックアップを使ってください。
 
-### つまみの値を連動させる：Action Link
+### Action Link：つまみの回転量に複数の出力を連動させる
 
-回転方向ごとに手順を実行する代わりに、**Rotation Value（回転量モード）**では、つまみの現在値にOSC・MIDI CC・OBS音量を連動させられます。これが **Action Link** です。各出力に別々の範囲を設定でき、回したときの値をConfiguratorのPreviewで確認できます。
+エンコーダーの **Rotation Value（回転量モード）** では、つまみの現在値にOSC・MIDI CC・OBS音量を連動させられます。これが **Action Link** です。各出力に別々の範囲を設定でき、回したときの値をConfiguratorのPreviewで確認できます。
 
 ## Configurator：ブラウザで設定
 
