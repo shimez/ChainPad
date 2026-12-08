@@ -4,7 +4,14 @@
 #include <Arduino.h>
 namespace chimera::savemem {
 enum Point { StageDecoded, StageEncoded, FileWritten, RotationEncoded, ValidateChain,
-             ApplyChain, ValidateRotation, ApplyRotation, Count };
+             ApplyChain, ValidateRotation, ApplyRotation,
+#ifdef CHAINPAD_BUDGET_BYTES
+             GetEntry, GetPreflight, GetEncoded, GetSent, GetExit,
+#endif
+             Count };
+#ifdef CHAINPAD_BUDGET_BYTES
+void beginBudget();
+#endif
 void arm();
 void print(Print&);
 void sample(Point, unsigned);

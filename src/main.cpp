@@ -149,7 +149,13 @@ void setupWeb() {
       return ok && checkedSettingsJson(doc, part);
     };
     for (uint8_t i = 0; i < INPUT_COUNT + 2; ++i) {
+#ifdef CHAINPAD_BUDGET_BYTES
+      if (!i) SAVE_SAMPLE(GetEntry, i);
+#endif
       if (!record(i)) { result(500, "Config encode or serialization failed"); return; }
+#ifdef CHAINPAD_BUDGET_BYTES
+      SAVE_SAMPLE(GetPreflight, i);
+#endif
     }
     web.sendHeader("Cache-Control", "no-store");
     web.setContentLength(CONTENT_LENGTH_UNKNOWN);
@@ -161,12 +167,21 @@ void setupWeb() {
     web.sendContent(",\"chains\":[");
     for (uint8_t i = 0; i < INPUT_COUNT; ++i) {
       if (!record(i + 1)) { web.client().stop(); return; }
+#ifdef CHAINPAD_BUDGET_BYTES
+      SAVE_SAMPLE(GetEncoded, i);
+#endif
       if (i) web.sendContent(",");
       web.sendContent(part);
+#ifdef CHAINPAD_BUDGET_BYTES
+      SAVE_SAMPLE(GetSent, i);
+#endif
     }
     if (!record(INPUT_COUNT + 1)) { web.client().stop(); return; }
     web.sendContent("],\"encoderRotation\":"); web.sendContent(part);
     web.sendContent("}"); web.sendContent("");
+#ifdef CHAINPAD_BUDGET_BYTES
+    SAVE_SAMPLE(GetExit, 255);
+#endif
     diagnosticCheckpoint("config-get-after");
   });
   web.on("/api/config/begin", HTTP_POST, [] {
@@ -316,6 +331,9 @@ void updateSetupPortal(WifiSetupFlow::Change change) {
 }
 void setup() {
   beginMemoryDiagnostics();
+#ifdef CHAINPAD_BUDGET_BYTES
+  savemem::beginBudget();
+#endif
   console.begin(115200);
   console.setTxTimeoutMs(0);
   const auto reset = factoryResetBoot();
